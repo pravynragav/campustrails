@@ -69,7 +69,7 @@ export const siteConfig: SiteConfig = {
   tagline: "Stories, Ideas & Perspectives from Our Campus",
   description:
     "Campus Trails 27 is the official student publication project of Mepco Schlenk Engineering College, bringing together creative writing, campus stories, Tamil & English literature, technical insights, drawings, photography, and student voices.",
-  
+
   // Official Contact & Leadership Details
   contactEmail: "campustrails@mepcoeng.ac.in",
   patron: "Dr. S. Arivazhagan",
@@ -91,7 +91,7 @@ export const siteConfig: SiteConfig = {
   initialVisitorCount: 1500,
 
   submissionInfo: {
-    deadline: "December 31, 2026",
+    deadline: "November 30, 2026",
     eligibleContributors:
       "All current students, faculty members, and alumni of Mepco Schlenk Engineering College",
     submissionMethod:
@@ -181,7 +181,7 @@ export const siteConfig: SiteConfig = {
         "Feature Essays & Personal Narratives",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "Open to all Mepco Schlenk Engineering College students & staff",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Editorial board review guided by Dr. J. Senthilkumar within 7 days",
@@ -207,7 +207,7 @@ export const siteConfig: SiteConfig = {
         "Memorable student & faculty anecdotes",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "Students, Faculty, and Alumni of Mepco",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Fast-track review by Campus Chronicles editorial team",
@@ -258,7 +258,7 @@ export const siteConfig: SiteConfig = {
         "Other fun, playable, or interactive creations",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors:
           "Students, Faculty, and Alumni — anyone who has created an interactive activity shareable via link",
         submissionMethod: "Section-specific Google Form",
@@ -291,7 +291,7 @@ export const siteConfig: SiteConfig = {
         "Interview preparation takeaways",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "Students, Faculty, and Alumni of Mepco",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Review by Campus Trails editorial team",
@@ -335,7 +335,7 @@ export const siteConfig: SiteConfig = {
         "Society event memories",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "College clubs, technical societies, sports teams & event committees",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Fast-track review by Campus Trails editorial team",
@@ -361,7 +361,7 @@ export const siteConfig: SiteConfig = {
         "Tamil literature & regional film critiques",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "Students, Faculty, and Alumni of Mepco",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Review by Campus Trails editorial team",
@@ -405,7 +405,7 @@ export const siteConfig: SiteConfig = {
         "Unsung heroes of Mepco",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "Students, Faculty, and Alumni of Mepco",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Review by Campus Trails editorial team",
@@ -431,7 +431,7 @@ export const siteConfig: SiteConfig = {
         "Historical photos & timeline trivia",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "Students, Faculty, Staff, and Alumni of Mepco",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Review by Campus Trails editorial team",
@@ -457,7 +457,7 @@ export const siteConfig: SiteConfig = {
         "Evolution of Mepco over the decades",
       ],
       submissionInfo: {
-        deadline: "December 31, 2026",
+        deadline: "November 30, 2026",
         eligibleContributors: "Faculty members, retired professors, and senior staff",
         submissionMethod: "Section-specific Google Form",
         reviewProcess: "Editorial board review guided by Faculty In-Charge Dr. J. Senthilkumar",

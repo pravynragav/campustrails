@@ -5,7 +5,7 @@ import { Clock, Calendar, AlertCircle } from "lucide-react";
 import { siteConfig } from "@/config/siteConfig";
 
 export const CountdownTimer: React.FC = () => {
-  const targetDate = new Date("2026-12-31T23:59:59").getTime();
+  const targetDate = new Date("2026-11-30T23:59:59").getTime();
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
