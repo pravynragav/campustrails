@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ArrowUp } from "lucide-react";
+import { Rocket } from "lucide-react";
 
 export const ScrollProgress: React.FC = () => {
   const [scrollPercent, setScrollPercent] = useState(0);
@@ -18,11 +18,7 @@ export const ScrollProgress: React.FC = () => {
         setScrollPercent(percent);
       }
 
-      if (currentScroll > 400) {
-        setShowBackToTop(true);
-      } else {
-        setShowBackToTop(false);
-      }
+      setShowBackToTop(currentScroll > 380);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -39,23 +35,26 @@ export const ScrollProgress: React.FC = () => {
 
   return (
     <>
-      {/* Top Fixed Scroll Progress Indicator */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-transparent pointer-events-none">
+      {/* Top Fixed Cosmic Trajectory Progress Beam */}
+      <div className="pointer-events-none fixed left-0 right-0 top-0 z-[60] h-[3px] bg-white/5">
         <div
-          className="h-full bg-gradient-to-r from-[#ed4b35] via-[#ff6b52] to-[#ed4b35] transition-all duration-150 ease-out shadow-[0_0_10px_#ed4b35]"
+          className="h-full bg-gradient-to-r from-[#38bdf8] via-[#818cf8] to-[#ff6b4a] shadow-[0_0_14px_rgba(56,189,248,0.85)] transition-all duration-150 ease-out"
           style={{ width: `${scrollPercent}%` }}
         />
       </div>
 
-      {/* Floating Back-to-Top Button */}
+      {/* Floating Warp-Back-to-Orbit Thruster Button */}
       <button
         onClick={scrollToTop}
-        aria-label="Scroll back to top"
-        className={`fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#151515] text-white shadow-2xl border border-white/20 backdrop-blur-md transition-all duration-500 hover:bg-[#ed4b35] hover:scale-110 active:scale-95 ${
-          showBackToTop ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
+        aria-label="Return to orbit top"
+        title="Return to Orbit"
+        className={`group fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-[#38bdf8]/40 bg-[#0b1024]/90 text-white shadow-[0_0_25px_rgba(56,189,248,0.3)] backdrop-blur-xl transition-all duration-500 hover:scale-110 hover:border-[#ff7657] hover:bg-gradient-to-tr hover:from-[#38bdf8] hover:to-[#ff6b4a] active:scale-95 ${
+          showBackToTop
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-10 opacity-0"
         }`}
       >
-        <ArrowUp className="h-5 w-5" />
+        <Rocket className="h-5 w-5 -rotate-45 transition-transform duration-300 group-hover:-translate-y-0.5" />
       </button>
     </>
   );

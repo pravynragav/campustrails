@@ -4,17 +4,12 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { SubmissionInfo } from "@/components/SubmissionInfo";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
-  BookOpen,
   PenTool,
   FileCheck,
   ArrowRight,
   ShieldCheck,
-  CheckCircle2,
   Image as ImageIcon,
   Languages,
-  Mail,
-  Award,
-  UserCheck,
 } from "lucide-react";
 
 export const metadata = {
@@ -31,23 +26,23 @@ export default function MainCollectionPage() {
   const formUrl = collectionSection.formUrl || siteConfig.articleCollectionForm;
 
   return (
-    <div className="min-h-screen bg-[#f5f3ee] py-12 md:py-20">
+    <div className="min-h-screen py-12 text-[#f4f6ff] md:py-20">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         {/* Breadcrumb Navigation */}
-        <div className="mb-8 flex items-center gap-2 text-xs font-bold text-black/50">
-          <Link href="/" className="hover:text-[#ed4b35] transition-colors">
+        <div className="mb-8 flex items-center gap-2 text-xs font-bold text-slate-400">
+          <Link href="/" className="transition-colors hover:text-[#38bdf8]">
             Home
           </Link>
           <span>/</span>
-          <span className="text-[#ed4b35]">Main Article Collection</span>
+          <span className="text-[#38bdf8]">Main Article Collection</span>
         </div>
 
         {/* Hero Banner Header */}
-        <div className="overflow-hidden rounded-3xl bg-[#151515] p-8 md:p-14 text-[#f5f3ee] shadow-2xl border border-white/10 mb-12">
+        <div className="cosmic-glass mb-12 overflow-hidden rounded-3xl p-8 md:p-14">
           <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div>
               <div className="mb-4 flex items-center gap-3">
-                <span className="font-mono text-sm font-bold text-[#ed4b35]">01</span>
+                <span className="font-mono text-sm font-bold text-[#38bdf8]">01</span>
                 <span className="h-px w-8 bg-white/20" />
                 <StatusBadge status="active" size="md" />
               </div>
@@ -55,10 +50,10 @@ export default function MainCollectionPage() {
               <h1 className="text-4xl font-black tracking-tight text-white md:text-6xl">
                 MAIN ARTICLE
                 <br />
-                <span className="text-[#ed4b35]">COLLECTION.</span>
+                <span className="cosmic-text-gradient">COLLECTION.</span>
               </h1>
 
-              <p className="mt-6 text-base leading-relaxed text-white/70 md:text-lg">
+              <p className="mt-6 text-base leading-relaxed text-slate-300 md:text-lg">
                 {collectionSection.fullDescription}
               </p>
 
@@ -72,7 +67,7 @@ export default function MainCollectionPage() {
                 />
                 <Link
                   href="/guidelines"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-4 text-sm font-bold text-white hover:bg-white/20 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-4 text-sm font-bold text-white backdrop-blur-md transition-colors hover:bg-white/20"
                 >
                   <span>Article Guidelines</span>
                   <ArrowRight className="h-4 w-4" />
@@ -81,33 +76,41 @@ export default function MainCollectionPage() {
             </div>
 
             {/* Right Topics & Submission Formats Card */}
-            <div className="rounded-2xl bg-white/5 p-6 border border-white/10 backdrop-blur-md">
-              <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#ed4b35] mb-4">
+            <div className="rounded-2xl border border-white/10 bg-[#050816]/60 p-6 backdrop-blur-md">
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#38bdf8]">
                 Accepted Submission Types
               </h3>
-              <ul className="space-y-3 text-sm text-white/80">
+              <ul className="space-y-3 text-sm text-slate-200">
                 <li className="flex items-center gap-3">
-                  <Languages className="h-4 w-4 text-[#ed4b35] shrink-0" />
-                  <span>Tamil Poems & Stories (கவிதைகள் & கதைகள்)</span>
+                  <Languages className="h-4 w-4 shrink-0 text-[#38bdf8]" />
+                  <span>Tamil Poems &amp; Stories (கவிதைகள் &amp; கதைகள்)</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <PenTool className="h-4 w-4 text-[#ed4b35] shrink-0" />
-                  <span>English Fiction, Micro-fiction & Poetry</span>
+                  <PenTool className="h-4 w-4 shrink-0 text-[#ff7657]" />
+                  <span>English Fiction, Micro-fiction &amp; Poetry</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <ImageIcon className="h-4 w-4 text-[#ed4b35] shrink-0" />
-                  <span>Campus Photography & Nature Shots</span>
+                  <ImageIcon className="h-4 w-4 shrink-0 text-[#a78bfa]" />
+                  <span>Campus Photography &amp; Nature Shots</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <PenTool className="h-4 w-4 text-[#ed4b35] shrink-0" />
-                  <span>Handmade Drawings, Sketches & Digital Art</span>
+                  <PenTool className="h-4 w-4 shrink-0 text-[#fbbf24]" />
+                  <span>Handmade Drawings, Sketches &amp; Digital Art</span>
                 </li>
               </ul>
 
-              <div className="mt-6 border-t border-white/10 pt-4 text-xs text-white/50 space-y-1">
+              <div className="mt-6 space-y-1 border-t border-white/10 pt-4 text-xs text-slate-400">
                 <div>Patron: {siteConfig.patron}</div>
                 <div>Faculty In-Charge: {siteConfig.facultyInCharge}</div>
-                <div>Official Contact: <a href={`mailto:${siteConfig.contactEmail}`} className="text-[#ed4b35] hover:underline font-mono">{siteConfig.contactEmail}</a></div>
+                <div>
+                  Official Contact:{" "}
+                  <a
+                    href={`mailto:${siteConfig.contactEmail}`}
+                    className="font-mono text-[#38bdf8] hover:underline"
+                  >
+                    {siteConfig.contactEmail}
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -121,37 +124,37 @@ export default function MainCollectionPage() {
         </div>
 
         {/* Guidelines Quick Checklist */}
-        <div className="rounded-3xl bg-white p-8 border border-black/10 shadow-sm">
-          <h2 className="text-2xl font-black text-[#151515] mb-4">
-            Before You Submit
+        <div className="cosmic-glass rounded-3xl p-8">
+          <h2 className="mb-4 text-2xl font-black text-white">
+            Before You Launch
           </h2>
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="rounded-2xl bg-black/5 p-5">
-              <h3 className="font-bold text-[#151515] text-sm mb-2 flex items-center gap-2">
-                <Languages className="h-4 w-4 text-[#ed4b35]" />
-                Language & Medium
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-white">
+                <Languages className="h-4 w-4 text-[#38bdf8]" />
+                Language &amp; Medium
               </h3>
-              <p className="text-xs text-black/60 leading-relaxed">
+              <p className="text-xs leading-relaxed text-slate-300">
                 Submissions can be in Tamil or English. High-resolution photographs (JPG/PNG) and digital/scanned drawings are welcomed.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-black/5 p-5">
-              <h3 className="font-bold text-[#151515] text-sm mb-2 flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-[#ed4b35]" />
-                Word Count & Format
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-white">
+                <FileCheck className="h-4 w-4 text-[#ff7657]" />
+                Word Count &amp; Format
               </h3>
-              <p className="text-xs text-black/60 leading-relaxed">
+              <p className="text-xs leading-relaxed text-slate-300">
                 Recommended length for articles: 500 to 2,000 words in .docx, .pdf, image, or shared Google Docs link format.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-black/5 p-5">
-              <h3 className="font-bold text-[#151515] text-sm mb-2 flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#ed4b35]" />
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-white">
+                <ShieldCheck className="h-4 w-4 text-[#a78bfa]" />
                 Editorial Review
               </h3>
-              <p className="text-xs text-black/60 leading-relaxed">
+              <p className="text-xs leading-relaxed text-slate-300">
                 Submissions are reviewed under the guidance of Faculty In-Charge Dr. J. Senthilkumar. Selected entries will be published in Edition 27.
               </p>
             </div>

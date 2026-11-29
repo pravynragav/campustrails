@@ -8,7 +8,6 @@ import {
   MessageSquare,
   PenTool,
   Cpu,
-  GraduationCap,
   ArrowUpRight,
   Clock,
   Gamepad2,
@@ -31,7 +30,6 @@ export const SectionCard: React.FC<SectionCardProps> = ({
 }) => {
   const isActive = section.status === "active";
 
-  // Select appropriate icon
   const getIcon = () => {
     switch (section.id) {
       case "main-article-collection":
@@ -71,15 +69,21 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   return (
     <Link
       href={`/sections/${section.id}`}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#1e1e1e] p-7 text-[#f5f3ee] border border-white/10 transition-all duration-300 hover:-translate-y-1 hover:border-[#ed4b35]/50 hover:shadow-2xl hover:shadow-[#ed4b35]/20 ${
-        !isActive ? "opacity-85" : ""
+      className={`cosmic-glass group relative flex flex-col justify-between overflow-hidden rounded-3xl p-7 text-[#f4f6ff] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#38bdf8]/50 hover:shadow-[0_20px_50px_rgba(56,189,248,0.18)] ${
+        !isActive ? "opacity-80" : ""
       } ${className}`}
     >
+      {/* Subtle Nebula Corner Aura on Hover */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#38bdf8]/10 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+      />
+
       {/* Top Header */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
+      <div className="relative">
+        <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold text-[#ed4b35]">
+            <span className="font-mono text-sm font-bold text-[#38bdf8]">
               {section.number}
             </span>
             <span className="h-px w-4 bg-white/20" />
@@ -87,38 +91,38 @@ export const SectionCard: React.FC<SectionCardProps> = ({
           <StatusBadge status={section.status} />
         </div>
 
-        {/* Clean Glass Icon Box with Hover Fill */}
-        <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5 border border-white/10 text-white transition-all duration-300 group-hover:bg-[#ed4b35] group-hover:border-[#ed4b35] group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-[#ed4b35]/25">
+        {/* Orbital Icon Container */}
+        <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-[#7dd3fc] transition-all duration-300 group-hover:scale-105 group-hover:border-[#ff7657]/60 group-hover:bg-gradient-to-br group-hover:from-[#ff6b4a] group-hover:to-[#ec4899] group-hover:text-white group-hover:shadow-[0_0_24px_rgba(255,107,74,0.45)]">
           {getIcon()}
         </div>
 
         {/* Category Tag */}
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 group-hover:text-white/60 transition-colors">
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 transition-colors group-hover:text-[#7dd3fc]">
           {section.categoryTag}
         </span>
 
         {/* Section Title */}
-        <h3 className="mt-1 text-2xl font-black tracking-tight text-white group-hover:text-[#ed4b35] transition-colors">
+        <h3 className="mt-1 text-2xl font-black tracking-tight text-white transition-colors group-hover:text-[#38bdf8]">
           {section.title}
         </h3>
 
         {/* Short Description */}
-        <p className="mt-3 text-sm leading-relaxed text-white/60 group-hover:text-white/80 transition-colors line-clamp-3">
+        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-300/80 transition-colors group-hover:text-slate-200">
           {section.shortDescription}
         </p>
       </div>
 
       {/* Card Footer */}
-      <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-bold uppercase tracking-wider">
-        <span className="text-white/40 group-hover:text-white transition-colors">
-          {isActive ? "View Section & Submit" : "Upcoming Section"}
+      <div className="relative mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-bold uppercase tracking-wider">
+        <span className="text-slate-400 transition-colors group-hover:text-white">
+          {isActive ? "Explore Constellation" : "Upcoming Orbit"}
         </span>
 
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-all duration-300 group-hover:bg-[#ed4b35] group-hover:translate-x-1 shadow-sm">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white shadow-sm transition-all duration-300 group-hover:translate-x-1 group-hover:border-[#38bdf8] group-hover:bg-[#38bdf8] group-hover:text-[#050712]">
           {isActive ? (
             <ArrowUpRight className="h-4 w-4" />
           ) : (
-            <Clock className="h-4 w-4 text-amber-400 group-hover:text-white" />
+            <Clock className="h-4 w-4 text-amber-400 group-hover:text-[#050712]" />
           )}
         </div>
       </div>

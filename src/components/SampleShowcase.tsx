@@ -2,12 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  BookOpen,
-  Languages,
-  ImageIcon,
   Sparkles,
-  Smile,
-  ChevronRight,
   Quote,
   Feather,
 } from "lucide-react";
@@ -85,74 +80,45 @@ export const SampleShowcase: React.FC = () => {
       ? sampleWorks
       : sampleWorks.filter((item) => item.category === activeTab);
 
+  const tabs: Array<{ id: typeof activeTab; label: string }> = [
+    { id: "all", label: "All Categories" },
+    { id: "tamil", label: "Tamil (தமிழ்)" },
+    { id: "english", label: "English Stories" },
+    { id: "photography", label: "Photos & Art" },
+    { id: "comics", label: "Comics & Humour" },
+  ];
+
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end mb-12">
+    <section className="mx-auto max-w-7xl px-5 py-20 text-[#f4f6ff] md:px-8 md:py-28">
+      <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ed4b35] mb-3">
+          <div className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#38bdf8]">
             <Sparkles className="h-4 w-4" />
-            <span>Inspiration & Sample Submissions</span>
+            <span>Inspiration &amp; Sample Submissions</span>
           </div>
-          <h2 className="text-4xl font-black tracking-[-0.05em] text-[#151515] md:text-6xl">
-            SAMPLE WORKS <span className="text-[#ed4b35]">&</span> EXCERPTS
+          <h2 className="text-4xl font-black tracking-[-0.05em] text-white md:text-6xl">
+            SAMPLE WORKS <span className="text-[#38bdf8]">&amp;</span> EXCERPTS
           </h2>
-          <p className="mt-3 text-base text-black/60 max-w-xl">
+          <p className="mt-3 max-w-xl text-base text-slate-300">
             Take inspiration from selected student submissions across literature, Tamil poetry, photography, and creative comics.
           </p>
         </div>
 
         {/* Category Filter Pills */}
         <div className="flex flex-wrap gap-2 text-xs font-bold">
-          <button
-            onClick={() => setActiveTab("all")}
-            className={`rounded-full px-4 py-2 transition-all ${
-              activeTab === "all"
-                ? "bg-[#151515] text-white shadow-md"
-                : "bg-white border border-black/10 text-black/70 hover:bg-black/5"
-            }`}
-          >
-            All Categories
-          </button>
-          <button
-            onClick={() => setActiveTab("tamil")}
-            className={`rounded-full px-4 py-2 transition-all ${
-              activeTab === "tamil"
-                ? "bg-[#ed4b35] text-white shadow-md"
-                : "bg-white border border-black/10 text-black/70 hover:bg-black/5"
-            }`}
-          >
-            Tamil (தமிழ்)
-          </button>
-          <button
-            onClick={() => setActiveTab("english")}
-            className={`rounded-full px-4 py-2 transition-all ${
-              activeTab === "english"
-                ? "bg-[#151515] text-white shadow-md"
-                : "bg-white border border-black/10 text-black/70 hover:bg-black/5"
-            }`}
-          >
-            English Stories
-          </button>
-          <button
-            onClick={() => setActiveTab("photography")}
-            className={`rounded-full px-4 py-2 transition-all ${
-              activeTab === "photography"
-                ? "bg-[#151515] text-white shadow-md"
-                : "bg-white border border-black/10 text-black/70 hover:bg-black/5"
-            }`}
-          >
-            Photos & Art
-          </button>
-          <button
-            onClick={() => setActiveTab("comics")}
-            className={`rounded-full px-4 py-2 transition-all ${
-              activeTab === "comics"
-                ? "bg-[#151515] text-white shadow-md"
-                : "bg-white border border-black/10 text-black/70 hover:bg-black/5"
-            }`}
-          >
-            Comics & Humour
-          </button>
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`rounded-full px-4 py-2 transition-all ${
+                activeTab === tab.id
+                  ? "bg-gradient-to-r from-[#ff6b4a] to-[#ec4899] text-white shadow-[0_0_16px_rgba(255,107,74,0.35)]"
+                  : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -162,15 +128,15 @@ export const SampleShowcase: React.FC = () => {
           <div
             key={sample.id}
             onClick={() => setSelectedSample(sample)}
-            className="group cursor-pointer flex flex-col justify-between rounded-3xl bg-white p-6 border border-black/10 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-[#ed4b35]/40"
+            className="cosmic-glass group flex cursor-pointer flex-col justify-between rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#38bdf8]/50 hover:shadow-[0_18px_40px_rgba(56,189,248,0.16)]"
           >
             <div>
-              <span className="inline-block rounded-full bg-[#ed4b35]/10 px-3 py-1 text-[10px] font-bold text-[#ed4b35] border border-[#ed4b35]/20 mb-4">
+              <span className="mb-4 inline-block rounded-full border border-[#38bdf8]/30 bg-[#38bdf8]/10 px-3 py-1 text-[10px] font-bold text-[#7dd3fc]">
                 {sample.categoryLabel}
               </span>
 
               {sample.image && (
-                <div className="mb-4 h-40 w-full overflow-hidden rounded-2xl border border-black/10">
+                <div className="mb-4 h-40 w-full overflow-hidden rounded-2xl border border-white/10">
                   <img
                     src={sample.image}
                     alt={sample.title}
@@ -179,21 +145,21 @@ export const SampleShowcase: React.FC = () => {
                 </div>
               )}
 
-              <h3 className="text-xl font-black text-[#151515] group-hover:text-[#ed4b35] transition-colors">
+              <h3 className="text-xl font-black text-white transition-colors group-hover:text-[#38bdf8]">
                 {sample.title}
               </h3>
 
-              <p className="mt-3 text-xs leading-relaxed text-black/60 line-clamp-3">
+              <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-300">
                 {sample.excerptOrDesc}
               </p>
             </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-black/10 pt-4 text-xs font-semibold text-black/50">
+            <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-slate-400">
               <div>
-                <span className="font-bold text-[#151515] block">{sample.author}</span>
+                <span className="block font-bold text-white">{sample.author}</span>
                 <span className="text-[10px]">{sample.deptAndYear}</span>
               </div>
-              <span className="text-[#ed4b35] font-bold flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">
+              <span className="flex items-center gap-0.5 font-bold text-[#38bdf8] transition-transform group-hover:translate-x-1">
                 Read →
               </span>
             </div>
@@ -203,27 +169,27 @@ export const SampleShowcase: React.FC = () => {
 
       {/* Full Excerpt Modal */}
       {selectedSample && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-sm animate-fade-in">
-          <div className="max-w-xl w-full rounded-3xl bg-white p-8 text-[#151515] shadow-2xl border border-black/10 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-black/10 pb-4 mb-5">
-              <span className="rounded-full bg-[#ed4b35]/10 px-3 py-1 text-xs font-bold text-[#ed4b35]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#03050e]/80 p-5 backdrop-blur-md animate-fade-up">
+          <div className="cosmic-glass max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl p-8 text-[#f4f6ff]">
+            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+              <span className="rounded-full border border-[#38bdf8]/30 bg-[#38bdf8]/10 px-3 py-1 text-xs font-bold text-[#7dd3fc]">
                 {selectedSample.categoryLabel}
               </span>
               <button
                 onClick={() => setSelectedSample(null)}
-                className="rounded-full bg-black/5 px-3 py-1 text-xs font-bold hover:bg-black/10"
+                className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold text-slate-200 hover:bg-white/15"
               >
                 Close ✕
               </button>
             </div>
 
-            <h3 className="text-2xl font-black text-[#151515]">{selectedSample.title}</h3>
-            <p className="text-xs text-black/50 font-semibold mt-1">
+            <h3 className="text-2xl font-black text-white">{selectedSample.title}</h3>
+            <p className="mt-1 text-xs font-semibold text-slate-400">
               By {selectedSample.author} ({selectedSample.deptAndYear})
             </p>
 
             {selectedSample.image && (
-              <div className="my-5 overflow-hidden rounded-2xl border border-black/10">
+              <div className="my-5 overflow-hidden rounded-2xl border border-white/10">
                 <img
                   src={selectedSample.image}
                   alt={selectedSample.title}
@@ -232,8 +198,8 @@ export const SampleShowcase: React.FC = () => {
               </div>
             )}
 
-            <div className="mt-5 rounded-2xl bg-[#f5f3ee] p-5 border border-black/5 whitespace-pre-line text-sm leading-relaxed font-medium text-black/80 italic">
-              <Quote className="h-5 w-5 text-[#ed4b35] mb-2" />
+            <div className="mt-5 whitespace-pre-line rounded-2xl border border-white/10 bg-white/5 p-5 text-sm font-medium italic leading-relaxed text-slate-200">
+              <Quote className="mb-2 h-5 w-5 text-[#38bdf8]" />
               {selectedSample.fullContent || selectedSample.excerptOrDesc}
             </div>
 
@@ -242,7 +208,7 @@ export const SampleShowcase: React.FC = () => {
                 href={siteConfig.articleCollectionForm}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#ed4b35] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#d43d28]"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff6b4a] to-[#ec4899] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:brightness-110"
               >
                 <span>Submit Work Like This</span>
                 <Feather className="h-4 w-4" />

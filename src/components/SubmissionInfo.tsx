@@ -12,19 +12,17 @@ export const SubmissionInfo: React.FC<SubmissionInfoProps> = ({
   className = "",
 }) => {
   return (
-    <div
-      className={`rounded-3xl border border-black/10 bg-white p-6 md:p-8 shadow-sm ${className}`}
-    >
-      <div className="mb-6 flex items-center justify-between border-b border-black/10 pb-4">
+    <div className={`cosmic-glass rounded-3xl p-6 md:p-8 ${className}`}>
+      <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#ed4b35]">
-            Submission Guidelines & Details
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#38bdf8]">
+            Mission Parameters & Details
           </span>
-          <h3 className="text-2xl font-black tracking-tight text-[#151515]">
+          <h3 className="text-2xl font-black tracking-tight text-white">
             Submission Information
           </h3>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ed4b35]/10 text-[#ed4b35]">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]">
           <FileText className="h-5 w-5" />
         </div>
       </div>
@@ -32,14 +30,14 @@ export const SubmissionInfo: React.FC<SubmissionInfoProps> = ({
       <div className="grid gap-6 sm:grid-cols-2">
         {/* Deadline */}
         <div className="flex gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/5 text-[#151515]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#ff7657]">
             <Calendar className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-black/50">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Submission Deadline
             </h4>
-            <p className="mt-1 text-sm font-semibold text-[#151515]">
+            <p className="mt-1 text-sm font-semibold text-white">
               {info.deadline}
             </p>
           </div>
@@ -47,14 +45,14 @@ export const SubmissionInfo: React.FC<SubmissionInfoProps> = ({
 
         {/* Eligible Contributors */}
         <div className="flex gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/5 text-[#151515]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#38bdf8]">
             <Users className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-black/50">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Eligible Contributors
             </h4>
-            <p className="mt-1 text-sm font-semibold text-[#151515]">
+            <p className="mt-1 text-sm font-semibold text-white">
               {info.eligibleContributors}
             </p>
           </div>
@@ -62,14 +60,14 @@ export const SubmissionInfo: React.FC<SubmissionInfoProps> = ({
 
         {/* Submission Method */}
         <div className="flex gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/5 text-[#151515]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#a78bfa]">
             <FileCheck className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-black/50">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Submission Method
             </h4>
-            <p className="mt-1 text-sm font-semibold text-[#151515]">
+            <p className="mt-1 text-sm font-semibold text-white">
               {info.submissionMethod}
             </p>
           </div>
@@ -77,14 +75,14 @@ export const SubmissionInfo: React.FC<SubmissionInfoProps> = ({
 
         {/* Review Process */}
         <div className="flex gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/5 text-[#151515]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#fbbf24]">
             <RefreshCw className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-black/50">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Review Process
             </h4>
-            <p className="mt-1 text-sm font-semibold text-[#151515]">
+            <p className="mt-1 text-sm font-semibold text-white">
               {info.reviewProcess}
             </p>
           </div>
@@ -92,16 +90,16 @@ export const SubmissionInfo: React.FC<SubmissionInfoProps> = ({
       </div>
 
       {/* Accepted formats & Contact */}
-      <div className="mt-8 grid gap-4 border-t border-black/10 pt-6 sm:grid-cols-2">
+      <div className="mt-8 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-2">
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-black/50 mb-2">
+          <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
             Accepted Formats
           </h4>
           <div className="flex flex-wrap gap-2">
             {info.acceptedFormats.map((format, idx) => (
               <span
                 key={idx}
-                className="rounded-lg bg-black/5 px-2.5 py-1 text-xs font-medium text-black/70"
+                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-200"
               >
                 {format}
               </span>
@@ -110,12 +108,12 @@ export const SubmissionInfo: React.FC<SubmissionInfoProps> = ({
         </div>
 
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-black/50 mb-2">
+          <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
             Editorial Contact
           </h4>
           <a
             href={`mailto:${info.contactEmail}`}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#ed4b35] hover:underline"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#38bdf8] hover:underline"
           >
             <Mail className="h-4 w-4" />
             {info.contactEmail}

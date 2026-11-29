@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { CosmicBackdrop } from "@/components/CosmicBackdrop";
+import { StarCursor } from "@/components/StarCursor";
+import { ScrollProgress } from "@/components/ScrollProgress";
 import { siteConfig } from "@/config/siteConfig";
 
 const geistSans = Geist({
@@ -99,10 +102,15 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="flex min-h-screen flex-col bg-[#f5f3ee] text-[#151515] antialiased">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body className="relative flex min-h-screen flex-col bg-[#050712] text-[#f4f6ff] antialiased selection:bg-[#38bdf8]/30 selection:text-white">
+        <CosmicBackdrop />
+        <StarCursor />
+        <ScrollProgress />
+        <div className="relative z-10 flex min-h-screen flex-col">
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
       </body>
     </html>
   );

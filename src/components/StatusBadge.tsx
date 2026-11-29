@@ -16,13 +16,13 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   if (status === "active") {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full bg-[#ed4b35]/10 text-[#ed4b35] font-semibold border border-[#ed4b35]/30 ${
+        className={`inline-flex items-center gap-1.5 rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/10 font-semibold text-[#7dd3fc] shadow-[0_0_16px_rgba(56,189,248,0.18)] ${
           isSmall ? "px-2.5 py-0.5 text-[11px]" : "px-3.5 py-1 text-xs"
         } ${className}`}
       >
         <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ed4b35] opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ed4b35]"></span>
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38bdf8] opacity-75"></span>
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#38bdf8]"></span>
         </span>
         Open for Submissions
       </span>
@@ -31,7 +31,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-white/10 text-white/70 font-medium border border-white/15 ${
+      className={`inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 font-medium text-slate-300 ${
         isSmall ? "px-2.5 py-0.5 text-[11px]" : "px-3.5 py-1 text-xs"
       } ${className}`}
     >
