@@ -183,8 +183,8 @@ function evaluateScoredAttempt({
 function pickScoredArchetype(pack, correctCount, totalQuestions) {
   const ratio = totalQuestions > 0 ? correctCount / totalQuestions : 0;
   if (pack.mode === 'brainrot60') {
-    if (correctCount >= 5) return ARCHETYPES['academic-speedrunner'];
-    if (correctCount >= 3) return ARCHETYPES['campus-explorer'];
+    if (correctCount >= 7) return ARCHETYPES['academic-speedrunner'];
+    if (correctCount >= 4) return ARCHETYPES['campus-explorer'];
     return ARCHETYPES['last-bench-philosopher'];
   }
   if (ratio >= 0.85) return ARCHETYPES['feast-regular'];
