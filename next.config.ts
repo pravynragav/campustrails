@@ -1,7 +1,22 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async rewrites() {
+    return [
+      {
+        source: "/arcade",
+        destination: "/arcade/index.html",
+      },
+      {
+        source: "/arcade/",
+        destination: "/arcade/index.html",
+      },
+      {
+        source: "/arcade/:path((?!api/|assets/).*)",
+        destination: "/arcade/index.html",
+      },
+    ];
+  },
 };
 
 export default nextConfig;
