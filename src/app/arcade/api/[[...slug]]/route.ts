@@ -5,8 +5,12 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ARCHETYPES,
   PRESET_AVATARS,
-  QUIZ_PACKS,
+  QUESTION_BANK,
+  QUESTION_GROUPS,
+  QUESTION_MAP,
   getPublicPackSummary,
+  getResolvedPacks,
+  resolvePack,
   sanitizePackForClient,
 } from "@/lib/arcade/data/quizData.js";
 import {
@@ -71,10 +75,22 @@ interface CampusRecord {
 
 interface QuestionItem {
   id: string;
+  group?: string;
   tag: string;
   prompt: string;
   correctOptionId?: string;
   options: Array<{ id: string; label: string; feedback: string }>;
+}
+
+interface ResolvedPack {
+  id: string;
+  title: string;
+  version: number;
+  mode: string;
+  scored: boolean;
+  active: boolean;
+  defaultQuestionIds: string[];
+  questions: QuestionItem[];
 }
 
 const FALLBACK_TMP_DB = path.join(os.tmpdir(), "ct-brainrot-arcade-db.json");
@@ -135,7 +151,6 @@ async function parseBody(req: NextRequest): Promise<Record<string, unknown>> {
   }
 }
 
-const activePacks = QUIZ_PACKS.filter((p) => p.active);
 const avatarIds = new Set(PRESET_AVATARS.map((a) => a.id));
 
 type RouteContext = { params: Promise<{ slug?: string[] }> };
@@ -169,15 +184,16 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const playerId = url.searchParams.get("playerId") || "";
     const player = playerId ? (store.getPlayerById(playerId) as PlayerRecord | null) : null;
     const completedPackIds = player ? store.getCompletedPackIds(player) : [];
+    const resolvedPacks = getResolvedPacks(store) as ResolvedPack[];
     return NextResponse.json({
-      packs: activePacks.map(getPublicPackSummary),
+      packs: resolvedPacks.map(getPublicPackSummary),
       completedPackIds,
     });
   }
 
   if (slug.length === 2 && slug[0] === "quiz-packs") {
-    const pack = activePacks.find((p) => p.id === slug[1]);
-    if (!pack) {
+    const pack = resolvePack(slug[1], store) as ResolvedPack | null;
+    if (!pack || !pack.active) {
       return NextResponse.json({ error: "Quiz pack not found." }, { status: 404 });
     }
     return NextResponse.json({ pack: sanitizePackForClient(pack) });
@@ -193,7 +209,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const rows = buildLeaderboardRows({
       entries: store.state.leaderboardEntries,
       players: store.state.players,
-      packs: activePacks,
+      packs: getResolvedPacks(store),
       period,
       packId,
     });
@@ -272,6 +288,33 @@ export async function GET(req: NextRequest, context: RouteContext) {
     });
   }
 
+  if (slug.length === 2 && slug[0] === "admin" && slug[1] === "questions") {
+    if (!verifyAdminToken(req.headers.get("x-admin-token"), secret)) {
+      return NextResponse.json({ error: "Admin login required." }, { status: 401 });
+    }
+    const resolvedPacks = getResolvedPacks(store) as ResolvedPack[];
+    return NextResponse.json({
+      groups: QUESTION_GROUPS,
+      questions: (QUESTION_BANK as QuestionItem[]).map((q) => ({
+        id: q.id,
+        group: q.group || "",
+        tag: q.tag,
+        prompt: q.prompt,
+        scoredCapable: Boolean(q.correctOptionId),
+        correctLabel: q.correctOptionId
+          ? q.options.find((o) => o.id === q.correctOptionId)?.label || null
+          : null,
+      })),
+      packs: resolvedPacks.map((p) => ({
+        id: p.id,
+        title: p.title,
+        scored: p.scored,
+        selectedQuestionIds: p.questions.map((q) => q.id),
+        defaultQuestionIds: p.defaultQuestionIds,
+      })),
+    });
+  }
+
   return NextResponse.json({ error: "Not found." }, { status: 404 });
 }
 
@@ -318,8 +361,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
   }
 
   if (slug.length === 1 && slug[0] === "attempts") {
-    const pack = activePacks.find((p) => p.id === body.packId);
-    if (!pack) {
+    const pack = resolvePack(String(body.packId || ""), store) as ResolvedPack | null;
+    if (!pack || !pack.active) {
       return NextResponse.json({ error: "Quiz pack not found." }, { status: 404 });
     }
 
@@ -341,8 +384,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     const rawIds = pack.questions.map((q) => q.id);
     const questionOrder =
-      pack.id === "mepco-vibe-check" && rawIds.length > 1
-        ? [rawIds[0], ...shuffleIds(rawIds.slice(1))]
+      pack.id === "mepco-vibe-check" && rawIds.includes("v1")
+        ? ["v1", ...shuffleIds(rawIds.filter((id) => id !== "v1"))]
         : shuffleIds(rawIds);
     const nowIso = new Date().toISOString();
 
@@ -407,10 +450,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
       );
     }
 
-    const pack = activePacks.find((p) => p.id === attempt.packId);
-    const question = (pack?.questions as QuestionItem[] | undefined)?.find(
-      (q) => q.id === body.questionId
-    );
+    const pack = resolvePack(attempt.packId, store) as ResolvedPack | null;
+    const question = pack?.questions.find((q) => q.id === body.questionId);
     if (!pack || !question) {
       return NextResponse.json({ error: "Question not found in this pack." }, { status: 404 });
     }
@@ -476,8 +517,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
       );
     }
 
-    const pack = activePacks.find((p) => p.id === attempt.packId);
-    if (!pack) {
+    const pack = resolvePack(attempt.packId, store) as ResolvedPack | null;
+    if (!pack || !pack.active) {
       return NextResponse.json({ error: "Quiz pack no longer exists." }, { status: 404 });
     }
 
@@ -533,7 +574,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
       ? buildLeaderboardRows({
           entries: store.state.leaderboardEntries,
           players: store.state.players,
-          packs: activePacks,
+          packs: getResolvedPacks(store),
           period: "all-time",
           packId: pack.id,
         })
@@ -729,6 +770,83 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const clearedCount = store.resetLeaderboard(packId);
     await store.flush();
     return NextResponse.json({ ok: true, packId, clearedCount });
+  }
+
+  return NextResponse.json({ error: "Not found." }, { status: 404 });
+}
+
+export async function PUT(req: NextRequest, context: RouteContext) {
+  const { slug = [] } = await context.params;
+  const store = getStore();
+  await store.init();
+  const body = await parseBody(req);
+  const { secret } = getAdminSecret();
+
+  if (
+    slug.length === 4 &&
+    slug[0] === "admin" &&
+    slug[1] === "packs" &&
+    slug[3] === "questions"
+  ) {
+    if (!verifyAdminToken(req.headers.get("x-admin-token"), secret)) {
+      return NextResponse.json({ error: "Admin login required." }, { status: 401 });
+    }
+
+    const basePack = resolvePack(slug[2], null) as ResolvedPack | null;
+    if (!basePack || !basePack.active) {
+      return NextResponse.json({ error: "Quiz pack not found." }, { status: 404 });
+    }
+
+    const rawIds = body.questionIds;
+    if (rawIds === null) {
+      store.setPackQuestionIds(basePack.id, null);
+      await store.flush();
+      const updatedPack = resolvePack(basePack.id, store) as ResolvedPack;
+      return NextResponse.json({
+        ok: true,
+        pack: getPublicPackSummary(updatedPack),
+        selectedQuestionIds: updatedPack.questions.map((q) => q.id),
+      });
+    }
+
+    if (!Array.isArray(rawIds)) {
+      return NextResponse.json(
+        { error: "questionIds must be an array or null." },
+        { status: 400 }
+      );
+    }
+
+    const qMap = QUESTION_MAP as Map<string, QuestionItem>;
+    const seen = new Set<string>();
+    const validIds: string[] = [];
+    for (const qId of rawIds) {
+      if (typeof qId !== "string" || seen.has(qId)) continue;
+      const question = qMap.get(qId);
+      if (!question) continue;
+      if (basePack.scored && !question.correctOptionId) continue;
+      seen.add(qId);
+      validIds.push(qId);
+    }
+
+    if (validIds.length === 0) {
+      return NextResponse.json(
+        {
+          error: basePack.scored
+            ? "Select at least one scored-capable question for this section."
+            : "Select at least one question for this section.",
+        },
+        { status: 400 }
+      );
+    }
+
+    store.setPackQuestionIds(basePack.id, validIds);
+    await store.flush();
+    const updatedPack = resolvePack(basePack.id, store) as ResolvedPack;
+    return NextResponse.json({
+      ok: true,
+      pack: getPublicPackSummary(updatedPack),
+      selectedQuestionIds: updatedPack.questions.map((q) => q.id),
+    });
   }
 
   return NextResponse.json({ error: "Not found." }, { status: 404 });

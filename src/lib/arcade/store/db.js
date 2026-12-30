@@ -11,6 +11,7 @@ const DEFAULT_STATE = () => ({
   submissions: [],
   reports: [],
   feedback: [],
+  packQuestionIds: {},
 });
 
 const REMOTE_KEY = 'ct_brainrot_arcade_db_v1';
@@ -353,5 +354,24 @@ export class JsonStore {
     return [...this.state.feedback].sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
+  }
+
+  getPackQuestionIds(packId) {
+    const ids = this.state.packQuestionIds?.[packId];
+    return Array.isArray(ids) && ids.length > 0 ? ids : null;
+  }
+
+  setPackQuestionIds(packId, questionIds) {
+    if (!this.state.packQuestionIds || typeof this.state.packQuestionIds !== 'object') {
+      this.state.packQuestionIds = {};
+    }
+    if (!Array.isArray(questionIds) || questionIds.length === 0) {
+      delete this.state.packQuestionIds[packId];
+      this.#persist();
+      return null;
+    }
+    this.state.packQuestionIds[packId] = [...questionIds];
+    this.#persist();
+    return this.state.packQuestionIds[packId];
   }
 }
