@@ -320,10 +320,19 @@ export async function GET(req: NextRequest, context: RouteContext) {
 
 export async function POST(req: NextRequest, context: RouteContext) {
   const { slug = [] } = await context.params;
-  const store = getStore();
-  await store.init();
   const body = await parseBody(req);
   const { password: adminPassword, secret } = getAdminSecret();
+
+  if (slug.length === 2 && slug[0] === "admin" && slug[1] === "login") {
+    const pass = typeof body.password === "string" ? body.password : "";
+    if (!constantTimeEquals(pass, adminPassword)) {
+      return NextResponse.json({ error: "Incorrect admin password." }, { status: 401 });
+    }
+    return NextResponse.json({ ok: true, adminToken: signAdminToken(secret) });
+  }
+
+  const store = getStore();
+  await store.init();
 
   if (slug.length === 2 && slug[0] === "players" && slug[1] === "guest") {
     const check = validateNickname(body.nickname);
@@ -747,14 +756,6 @@ export async function POST(req: NextRequest, context: RouteContext) {
     await store.flush();
 
     return NextResponse.json({ record }, { status: 201 });
-  }
-
-  if (slug.length === 2 && slug[0] === "admin" && slug[1] === "login") {
-    const pass = typeof body.password === "string" ? body.password : "";
-    if (!constantTimeEquals(pass, adminPassword)) {
-      return NextResponse.json({ error: "Incorrect admin password." }, { status: 401 });
-    }
-    return NextResponse.json({ ok: true, adminToken: signAdminToken(secret) });
   }
 
   if (

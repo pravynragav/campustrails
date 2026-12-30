@@ -22,15 +22,31 @@ let sharedRedisUrl = null;
 async function getRedisClient(url) {
   if (sharedRedisClient && sharedRedisUrl === url) {
     if (!sharedRedisClient.isOpen) {
-      await sharedRedisClient.connect();
+      await Promise.race([
+        sharedRedisClient.connect(),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Redis connect timeout')), 4500)
+        ),
+      ]);
     }
     return sharedRedisClient;
   }
-  const client = createClient({ url });
+  const client = createClient({
+    url,
+    socket: {
+      connectTimeout: 4000,
+      reconnectStrategy: false,
+    },
+  });
   client.on('error', () => {
     // Prevent unhandled error crash; store handles fallback cleanly
   });
-  await client.connect();
+  await Promise.race([
+    client.connect(),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Redis connect timeout')), 4500)
+    ),
+  ]);
   sharedRedisClient = client;
   sharedRedisUrl = url;
   return client;
