@@ -20,31 +20,36 @@ let sharedRedisClient = null;
 let sharedRedisUrl = null;
 
 async function getRedisClient(url) {
-  if (sharedRedisClient && sharedRedisUrl === url) {
-    if (!sharedRedisClient.isOpen) {
-      await Promise.race([
-        sharedRedisClient.connect(),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Redis connect timeout')), 4500)
-        ),
-      ]);
-    }
+  if (sharedRedisClient && sharedRedisUrl === url && sharedRedisClient.isReady) {
     return sharedRedisClient;
+  }
+  if (sharedRedisClient) {
+    try {
+      await sharedRedisClient.disconnect();
+    } catch {
+      // Ignore stale disconnect errors
+    }
+    sharedRedisClient = null;
+    sharedRedisUrl = null;
   }
   const client = createClient({
     url,
     socket: {
-      connectTimeout: 4000,
+      connectTimeout: 5000,
       reconnectStrategy: false,
     },
   });
-  client.on('error', () => {
-    // Prevent unhandled error crash; store handles fallback cleanly
+  client.on('error', (err) => {
+    console.error('[arcade-redis] error:', err?.message || err);
+    if (sharedRedisClient === client) {
+      sharedRedisClient = null;
+      sharedRedisUrl = null;
+    }
   });
   await Promise.race([
     client.connect(),
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Redis connect timeout')), 4500)
+      setTimeout(() => reject(new Error('Redis connect timeout')), 5500)
     ),
   ]);
   sharedRedisClient = client;
@@ -149,7 +154,8 @@ export class JsonStore {
           this.state = { ...DEFAULT_STATE(), ...payload.record };
         }
       }
-    } catch {
+    } catch (err) {
+      console.error('[arcade-redis] init failed:', err?.message || err);
       // Keep current in-memory state on transient remote read errors
     }
     this.dirty = false;
@@ -181,7 +187,8 @@ export class JsonStore {
           body: JSON.stringify(this.state),
         });
       }
-    } catch {
+    } catch (err) {
+      console.error('[arcade-redis] flush failed:', err?.message || err);
       // Non-fatal in case of transient remote error
     }
   }
