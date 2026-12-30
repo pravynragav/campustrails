@@ -158,7 +158,6 @@ type RouteContext = { params: Promise<{ slug?: string[] }> };
 export async function GET(req: NextRequest, context: RouteContext) {
   const { slug = [] } = await context.params;
   const store = getStore();
-  await store.init();
   const { secret } = getAdminSecret();
   const url = new URL(req.url);
 
@@ -179,6 +178,8 @@ export async function GET(req: NextRequest, context: RouteContext) {
         "CT Brainrot Arcade is a student-created entertainment experience for Campus Trails. It is unofficial and intended for light-hearted fun. Game scenarios are fictionalised; they are not statements of college policy or representations of any individual.",
     });
   }
+
+  await store.init();
 
   if (slug.length === 1 && slug[0] === "quiz-packs") {
     const playerId = url.searchParams.get("playerId") || "";
