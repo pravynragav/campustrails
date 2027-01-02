@@ -204,7 +204,8 @@ export class JsonStore {
     );
   }
 
-  upsertGuestPlayer({ id, playerToken, nickname, avatarId, publicDisplayOptIn }) {
+  upsertGuestPlayer({ id, playerToken, nickname, avatarId, branch, publicDisplayOptIn }) {
+    const cleanBranch = typeof branch === 'string' && branch.trim() ? branch.trim().toUpperCase() : 'CSE';
     if (id && playerToken) {
       const existing = this.state.players.find(
         (p) => p.id === id && p.playerToken === playerToken
@@ -212,6 +213,7 @@ export class JsonStore {
       if (existing) {
         existing.nickname = nickname;
         existing.avatarId = avatarId;
+        existing.branch = cleanBranch;
         existing.publicDisplayOptIn = Boolean(publicDisplayOptIn);
         existing.updatedAt = new Date().toISOString();
         this.#persist();
@@ -224,6 +226,7 @@ export class JsonStore {
       playerToken: crypto.randomBytes(24).toString('hex'),
       nickname,
       avatarId,
+      branch: cleanBranch,
       publicDisplayOptIn: Boolean(publicDisplayOptIn),
       status: 'active',
       createdAt: new Date().toISOString(),
@@ -309,8 +312,24 @@ export class JsonStore {
 
   addCampusRunRecord(record) {
     this.state.campusRunRecords.push(record);
+    // Keep ghostFrames only on the top 12 fastest runs per route to keep Redis/JSON fast
+    const withGhosts = this.state.campusRunRecords
+      .filter((r) => r.routeId === record.routeId && Array.isArray(r.ghostFrames) && r.ghostFrames.length > 0)
+      .sort((a, b) => a.elapsedMs - b.elapsedMs);
+    if (withGhosts.length > 12) {
+      const keepIds = new Set(withGhosts.slice(0, 12).map((r) => r.id));
+      for (const r of this.state.campusRunRecords) {
+        if (r.routeId === record.routeId && r.ghostFrames && !keepIds.has(r.id)) {
+          delete r.ghostFrames;
+        }
+      }
+    }
     this.#persist();
     return record;
+  }
+
+  getCampusRunRecordById(recordId) {
+    return (this.state.campusRunRecords || []).find((r) => r.id === recordId) || null;
   }
 
   addSubmission(submission) {

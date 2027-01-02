@@ -4,6 +4,7 @@ import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import {
   ARCHETYPES,
+  CAMPUS_BRANCHES,
   PRESET_AVATARS,
   QUESTION_BANK,
   QUESTION_GROUPS,
@@ -32,6 +33,7 @@ interface PlayerRecord {
   playerToken: string;
   nickname: string;
   avatarId: string;
+  branch?: string;
   publicDisplayOptIn: boolean;
   status: string;
 }
@@ -62,14 +64,25 @@ interface AttemptRecord {
   cachedResult?: unknown;
 }
 
+interface GhostFrameItem {
+  t: number;
+  x: number;
+  z: number;
+  h: number;
+}
+
 interface CampusRecord {
   id: string;
   playerId: string;
   routeId: string;
+  branch?: string;
+  errandMode?: string;
+  metricLabel?: string;
   vehicleId: string;
   elapsedMs: number;
   score: number;
   collectedCount: number;
+  ghostFrames?: GhostFrameItem[];
   achievedAt: string;
 }
 
@@ -152,6 +165,7 @@ async function parseBody(req: NextRequest): Promise<Record<string, unknown>> {
 }
 
 const avatarIds = new Set(PRESET_AVATARS.map((a) => a.id));
+const branchIds = new Set(CAMPUS_BRANCHES.map((b: { id: string }) => b.id));
 
 type RouteContext = { params: Promise<{ slug?: string[] }> };
 
@@ -173,6 +187,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
   if (slug.length === 1 && slug[0] === "meta") {
     return NextResponse.json({
       avatars: PRESET_AVATARS,
+      branches: CAMPUS_BRANCHES,
       archetypes: Object.values(ARCHETYPES),
       disclaimer:
         "CT Brainrot Arcade is a student-created entertainment experience for Campus Trails. It is unofficial and intended for light-hearted fun. Game scenarios are fictionalised; they are not statements of college policy or representations of any individual.",
@@ -230,7 +245,10 @@ export async function GET(req: NextRequest, context: RouteContext) {
   }
 
   if (slug.length === 2 && slug[0] === "campus-run" && slug[1] === "leaderboard") {
-    const routeId = url.searchParams.get("routeId") || "campus-loop";
+    const routeId = url.searchParams.get("routeId") || "attendance-gate-cse";
+    const branchParam = url.searchParams.get("branch");
+    const branchFilter =
+      branchParam && branchParam !== "all" ? branchParam.toUpperCase() : null;
     const players = store.state.players as PlayerRecord[];
     const records = (store.state.campusRunRecords || []) as CampusRecord[];
     const playerMap = new Map<string, PlayerRecord>(players.map((p) => [p.id, p]));
@@ -240,13 +258,16 @@ export async function GET(req: NextRequest, context: RouteContext) {
       if (rec.routeId !== routeId) continue;
       const p = playerMap.get(rec.playerId);
       if (!p || p.status === "hidden" || !p.publicDisplayOptIn) continue;
+      const recBranch = (rec.branch || p.branch || "CSE").toUpperCase();
+      if (branchFilter && recBranch !== branchFilter) continue;
+
       const existing = bestByPlayer.get(rec.playerId);
       if (
         !existing ||
         rec.elapsedMs < existing.elapsedMs ||
         (rec.elapsedMs === existing.elapsedMs && rec.score > existing.score)
       ) {
-        bestByPlayer.set(rec.playerId, rec);
+        bestByPlayer.set(rec.playerId, { ...rec, branch: recBranch });
       }
     }
 
@@ -268,15 +289,60 @@ export async function GET(req: NextRequest, context: RouteContext) {
         playerId: rec.playerId,
         nickname: p?.nickname || "Guest",
         avatarId: p?.avatarId || "chill-capybara",
+        branch: rec.branch || p?.branch || "CSE",
         vehicleId: rec.vehicleId,
         elapsedMs: rec.elapsedMs,
         score: rec.score,
         collectedCount: rec.collectedCount,
+        metricLabel: rec.metricLabel || "",
+        hasGhost: Array.isArray(rec.ghostFrames) && rec.ghostFrames.length > 1,
         achievedAt: rec.achievedAt,
       };
     });
 
-    return NextResponse.json({ routeId, entries });
+    const branchAggMap = new Map<string, number[]>();
+    for (const rec of sorted) {
+      const br = rec.branch || "CSE";
+      if (!branchAggMap.has(br)) branchAggMap.set(br, []);
+      branchAggMap.get(br)!.push(rec.elapsedMs);
+    }
+    const branchStandings = Array.from(branchAggMap.entries())
+      .map(([branchId, times]) => {
+        const sortedTimes = [...times].sort((a, b) => a - b);
+        const top3 = sortedTimes.slice(0, 3);
+        const avgTop3Ms = Math.round(top3.reduce((s, t) => s + t, 0) / top3.length);
+        return {
+          branch: branchId,
+          bestElapsedMs: sortedTimes[0],
+          avgTop3Ms,
+          runnersCount: sortedTimes.length,
+        };
+      })
+      .sort((a, b) => a.bestElapsedMs - b.bestElapsedMs)
+      .map((row, idx) => ({ rank: idx + 1, ...row }));
+
+    return NextResponse.json({ routeId, entries, branchStandings });
+  }
+
+  if (slug.length === 3 && slug[0] === "campus-run" && slug[1] === "ghost") {
+    const rec = store.getCampusRunRecordById(slug[2]) as CampusRecord | null;
+    if (!rec || !Array.isArray(rec.ghostFrames) || rec.ghostFrames.length < 2) {
+      return NextResponse.json(
+        { error: "Ghost recording not available for this run." },
+        { status: 404 }
+      );
+    }
+    const p = store.getPlayerById(rec.playerId) as PlayerRecord | null;
+    return NextResponse.json({
+      recordId: rec.id,
+      nickname: p?.nickname || "Ghost Racer",
+      avatarId: p?.avatarId || "chill-capybara",
+      branch: rec.branch || p?.branch || "CSE",
+      vehicleId: rec.vehicleId,
+      routeId: rec.routeId,
+      elapsedMs: rec.elapsedMs,
+      ghostFrames: rec.ghostFrames,
+    });
   }
 
   if (slug.length === 2 && slug[0] === "admin" && slug[1] === "submissions") {
@@ -345,11 +411,15 @@ export async function POST(req: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "Please select an avatar character." }, { status: 400 });
     }
 
+    const rawBranch = typeof body.branch === "string" ? body.branch.trim().toUpperCase() : "CSE";
+    const resolvedBranch = branchIds.has(rawBranch) ? rawBranch : "CSE";
+
     const upsert = store.upsertGuestPlayer({
       id: typeof body.id === "string" ? body.id : undefined,
       playerToken: typeof body.playerToken === "string" ? body.playerToken : undefined,
       nickname: check.nickname,
       avatarId,
+      branch: resolvedBranch,
       publicDisplayOptIn: body.publicDisplayOptIn !== false,
     }) as { player: PlayerRecord };
 
@@ -362,6 +432,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
           playerToken: player.playerToken,
           nickname: player.nickname,
           avatarId: player.avatarId,
+          branch: player.branch || "CSE",
           publicDisplayOptIn: player.publicDisplayOptIn,
         },
         completedPackIds: store.getCompletedPackIds(player),
@@ -737,26 +808,67 @@ export async function POST(req: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "Invalid vehicle selection." }, { status: 400 });
     }
     const elapsedMs = body.elapsedMs;
-    if (typeof elapsedMs !== "number" || elapsedMs < 5000 || elapsedMs > 600000) {
+    if (typeof elapsedMs !== "number" || elapsedMs < 4000 || elapsedMs > 600000) {
       return NextResponse.json({ error: "Invalid run time." }, { status: 400 });
     }
+
+    const rawBranch = typeof body.branch === "string" ? body.branch.trim().toUpperCase() : "";
+    const resolvedBranch = branchIds.has(rawBranch)
+      ? rawBranch
+      : player.branch || "CSE";
+
+    const cleanGhostFrames = Array.isArray(body.ghostFrames)
+      ? body.ghostFrames
+          .slice(0, 450)
+          .filter(
+            (f): f is GhostFrameItem =>
+              Boolean(f) &&
+              typeof f === "object" &&
+              typeof (f as GhostFrameItem).t === "number" &&
+              typeof (f as GhostFrameItem).x === "number" &&
+              typeof (f as GhostFrameItem).z === "number" &&
+              typeof (f as GhostFrameItem).h === "number"
+          )
+          .map((f) => ({
+            t: Math.round(f.t),
+            x: Math.round(f.x * 10) / 10,
+            z: Math.round(f.z * 10) / 10,
+            h: Math.round(f.h * 100) / 100,
+          }))
+      : undefined;
 
     const record = store.addCampusRunRecord({
       id: crypto.randomUUID(),
       playerId: player.id,
-      routeId: typeof body.routeId === "string" ? body.routeId : "campus-loop",
-      vehicleId: body.vehicleId,
+      routeId: typeof body.routeId === "string" ? body.routeId : "attendance-gate-cse",
+      branch: resolvedBranch,
+      errandMode: typeof body.errandMode === "string" ? body.errandMode : "attendance",
+      metricLabel: typeof body.metricLabel === "string" ? body.metricLabel.slice(0, 40) : "",
+      vehicleId: String(body.vehicleId),
       elapsedMs: Math.round(elapsedMs),
-      score: Math.max(0, Math.min(2000, Math.round(Number(body.score) || 0))),
+      score: Math.max(0, Math.min(5000, Math.round(Number(body.score) || 0))),
       collectedCount: Math.max(
         0,
-        Math.min(30, Math.round(Number(body.collectedCount) || 0))
+        Math.min(50, Math.round(Number(body.collectedCount) || 0))
       ),
+      ...(cleanGhostFrames && cleanGhostFrames.length > 1
+        ? { ghostFrames: cleanGhostFrames }
+        : {}),
       achievedAt: new Date().toISOString(),
-    });
+    }) as CampusRecord;
     await store.flush();
 
-    return NextResponse.json({ record }, { status: 201 });
+    return NextResponse.json(
+      {
+        record: {
+          id: record.id,
+          elapsedMs: record.elapsedMs,
+          branch: record.branch,
+          hasGhost: Boolean(record.ghostFrames),
+        },
+      },
+      { status: 201 }
+    );
   }
 
   if (

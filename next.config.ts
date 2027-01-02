@@ -15,6 +15,18 @@ const nextConfig: NextConfig = {
         source: "/arcade/:path((?!api/|assets/).*)",
         destination: "/arcade/index.html",
       },
+      {
+        source: "/campusrun",
+        destination: "/campusrun/index.html",
+      },
+      {
+        source: "/campusrun/",
+        destination: "/campusrun/index.html",
+      },
+      {
+        source: "/campusrun/:path((?!api/|assets/).*)",
+        destination: "/campusrun/index.html",
+      },
     ];
   },
 };

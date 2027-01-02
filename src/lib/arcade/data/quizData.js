@@ -865,6 +865,18 @@ export function getPublicPackSummary(pack) {
   };
 }
 
+export const CAMPUS_BRANCHES = [
+  { id: 'CSE', label: 'CSE', color: '#6366f1' },
+  { id: 'IT', label: 'IT', color: '#0ea5e9' },
+  { id: 'AIDS', label: 'AI&DS', color: '#8b5cf6' },
+  { id: 'ECE', label: 'ECE', color: '#14b8a6' },
+  { id: 'EEE', label: 'EEE', color: '#eab308' },
+  { id: 'MECH', label: 'Mechanical', color: '#f97316' },
+  { id: 'CIVIL', label: 'Civil', color: '#0284c7' },
+  { id: 'BIOTECH', label: 'Biotech', color: '#10b981' },
+  { id: 'MCA', label: 'MCA / Mgmt', color: '#ec4899' },
+];
+
 export function sanitizePackForClient(pack) {
   return {
     ...getPublicPackSummary(pack),
